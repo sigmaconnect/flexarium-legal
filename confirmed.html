@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FLEXARIUM</title>
+<style>
+body{margin:0;background:#121310;color:#ecebe4;font:16px/1.7 system-ui,-apple-system,'Segoe UI','Noto Sans KR',sans-serif}
+main{max-width:520px;margin:0 auto;padding:72px 24px;text-align:center}
+.logo{font-family:Georgia,serif;color:#e8cf96;letter-spacing:3px;font-size:22px}
+.mark{width:64px;height:64px;margin:36px auto 20px;border-radius:50%;border:2px solid #e8cf96;color:#e8cf96;font-size:34px;line-height:60px}
+.mark.err{border-color:#d98a7a;color:#d98a7a}
+h1{font-size:24px;margin:0 0 12px}
+p{color:#c9c8bd;margin:0 0 10px}
+a.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:12px;background:#e8cf96;color:#121310;font-weight:600;text-decoration:none}
+.hide{display:none}
+</style></head>
+<body><main>
+<div class="logo">FLEXARIUM</div>
+<div id="mark" class="mark">✓</div>
+<h1 id="title"></h1>
+<p id="body"></p>
+<a id="open" class="btn hide" href="#"></a>
+</main>
+<script>
+// 12-24: 가입 확인 메일 링크가 여는 페이지.
+// Supabase 는 이 페이지로 보내기 전에 이미 이메일 확인을 끝냅니다 (실패하면 error 를 붙여 보냄).
+// 휴대폰이면 앱(flexarium://auth-callback)으로 같은 값을 넘겨 앱에서 바로 로그인되게 합니다.
+(function () {
+  var T = {
+    ko: { ok: '가입이 완료되었습니다', okBody: 'FLEXARIUM 앱에서 이메일과 비밀번호로 로그인해 주세요.',
+          err: '링크를 사용할 수 없습니다', errBody: '링크가 만료되었거나 이미 사용되었습니다. 이미 확인했다면 앱에서 로그인해 보세요. 아니면 앱에서 「확인 메일 다시 받기」를 눌러 주세요.',
+          open: '앱 열기' },
+    en: { ok: 'Your sign-up is complete', okBody: 'Log in to the FLEXARIUM app with your email and password.',
+          err: 'This link can’t be used', errBody: 'The link has expired or was already used. If you already confirmed, try logging in to the app. Otherwise, tap “Resend confirmation email” in the app.',
+          open: 'Open the app' },
+    ja: { ok: '登録が完了しました', okBody: 'FLEXARIUM アプリでメールアドレスとパスワードでログインしてください。',
+          err: 'このリンクは使用できません', errBody: 'リンクの有効期限が切れているか、すでに使用されています。確認済みの場合はアプリでログインしてください。まだの場合はアプリで「確認メールを再送」を押してください。',
+          open: 'アプリを開く' },
+    es: { ok: 'Tu registro se ha completado', okBody: 'Inicia sesión en la app FLEXARIUM con tu correo y contraseña.',
+          err: 'No se puede usar este enlace', errBody: 'El enlace ha caducado o ya se usó. Si ya confirmaste, inicia sesión en la app. Si no, toca «Reenviar correo de confirmación» en la app.',
+          open: 'Abrir la app' }
+  };
+  var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  var t = T[lang] || T.en;
+  document.documentElement.lang = T[lang] ? lang : 'en';
+
+  var q = location.search.slice(1), h = location.hash.slice(1);
+  var all = new URLSearchParams(q + (q && h ? '&' : '') + h);
+  var failed = all.has('error') || all.has('error_code');
+
+  var $ = function (id) { return document.getElementById(id); };
+  $('title').textContent = failed ? t.err : t.ok;
+  $('body').textContent = failed ? t.errBody : t.okBody;
+  if (failed) { $('mark').textContent = '!'; $('mark').className = 'mark err'; }
+
+  var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (mobile) {
+    var app = 'flexarium://auth-callback' + (q ? '?' + q : '') + (h ? '#' + h : '');
+    var btn = $('open');
+    btn.href = app; btn.textContent = t.open; btn.className = 'btn';
+    if (!failed) setTimeout(function () { location.href = app; }, 600);
+  }
+})();
+</script>
+</body></html>
