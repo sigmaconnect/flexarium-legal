@@ -18,12 +18,11 @@ a.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:12px;
 <div id="mark" class="mark">✓</div>
 <h1 id="title"></h1>
 <p id="body"></p>
-<a id="open" class="btn hide" href="#"></a>
 </main>
 <script>
 // 12-24: 가입 확인 메일 링크가 여는 페이지.
 // Supabase 는 이 페이지로 보내기 전에 이미 이메일 확인을 끝냅니다 (실패하면 error 를 붙여 보냄).
-// 휴대폰이면 앱(flexarium://auth-callback)으로 같은 값을 넘겨 앱에서 바로 로그인되게 합니다.
+// 휴대폰이면 앱(flexarium://auth-callback)으로 같은 값을 넘겨 앱에서 바로 로그인되게 합니다 (버튼 없이 자동, 12-24).
 (function () {
   var T = {
     ko: { ok: '가입이 완료되었습니다', okBody: 'FLEXARIUM 앱에서 이메일과 비밀번호로 로그인해 주세요.',
@@ -56,8 +55,6 @@ a.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:12px;
                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (mobile) {
     var app = 'flexarium://auth-callback' + (q ? '?' + q : '') + (h ? '#' + h : '');
-    var btn = $('open');
-    btn.href = app; btn.textContent = t.open; btn.className = 'btn';
     if (!failed) setTimeout(function () { location.href = app; }, 600);
   }
 })();
