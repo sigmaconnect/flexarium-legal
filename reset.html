@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FLEXARIUM</title>
+<style>
+body{margin:0;background:#121310;color:#ecebe4;font:16px/1.7 system-ui,-apple-system,'Segoe UI','Noto Sans KR',sans-serif}
+main{max-width:520px;margin:0 auto;padding:72px 24px;text-align:center}
+.logo{font-family:Georgia,serif;color:#e8cf96;letter-spacing:3px;font-size:22px}
+.mark{width:64px;height:64px;margin:36px auto 20px;border-radius:50%;border:2px solid #e8cf96;color:#e8cf96;font-size:34px;line-height:60px}
+.mark.err{border-color:#d98a7a;color:#d98a7a}
+h1{font-size:24px;margin:0 0 12px}
+p{color:#c9c8bd;margin:0 0 10px}
+a.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:12px;background:#e8cf96;color:#121310;font-weight:600;text-decoration:none}
+.hide{display:none}
+</style></head>
+<body><main>
+<div class="logo">FLEXARIUM</div>
+<div id="mark" class="mark">🔑</div>
+<h1 id="title"></h1>
+<p id="body"></p>
+<a id="open" class="btn hide" href="#"></a>
+</main>
+<script>
+// 12-29: 비밀번호 재설정 메일 링크가 여는 페이지.
+// 휴대폰: 앱(flexarium://auth-callback)으로 같은 값을 넘김 → 앱에 「새 비밀번호」 화면이 열림.
+//   (안드로이드는 자동으로 앱이 안 열릴 때가 있어 버튼도 둠)
+// PC: 비밀번호는 앱에서만 바꿀 수 있으므로, 휴대폰에서 같은 메일의 링크를 누르라고 안내.
+// 재설정을 요청한 그 휴대폰에서 열어야 합니다 (보안 코드가 그 기기에만 있음).
+(function () {
+  var T = {
+    ko: { mTitle: '새 비밀번호 정하기', mBody: 'FLEXARIUM 앱에서 새 비밀번호를 정해 주세요. 앱이 열리지 않으면 아래 버튼을 눌러 주세요.',
+          pTitle: '휴대폰에서 열어 주세요', pBody: '비밀번호는 FLEXARIUM 앱에서 바꿀 수 있어요. 비밀번호 찾기를 한 휴대폰의 메일 앱에서 같은 메일의 링크를 눌러 주세요.',
+          err: '링크를 사용할 수 없습니다', errBody: '링크가 만료되었거나 이미 사용되었습니다. 앱의 로그인 화면에서 「비밀번호 찾기」를 다시 해 주세요.',
+          open: '앱에서 계속하기' },
+    en: { mTitle: 'Set a new password', mBody: 'Set your new password in the FLEXARIUM app. If the app doesn’t open, tap the button below.',
+          pTitle: 'Please open this on your phone', pBody: 'You can change your password in the FLEXARIUM app. On the phone where you requested the reset, open the same email and tap the link.',
+          err: 'This link can’t be used', errBody: 'The link has expired or was already used. Tap “Forgot password” on the app’s login screen again.',
+          open: 'Continue in the app' },
+    ja: { mTitle: '新しいパスワードを設定', mBody: 'FLEXARIUM アプリで新しいパスワードを設定してください。アプリが開かない場合は下のボタンを押してください。',
+          pTitle: 'スマートフォンで開いてください', pBody: 'パスワードは FLEXARIUM アプリで変更できます。パスワード再設定を行ったスマートフォンのメールアプリで、同じメールのリンクを押してください。',
+          err: 'このリンクは使用できません', errBody: 'リンクの有効期限が切れているか、すでに使用されています。アプリのログイン画面で「パスワードを忘れた」をもう一度行ってください。',
+          open: 'アプリで続ける' },
+    es: { mTitle: 'Crea una nueva contraseña', mBody: 'Crea tu nueva contraseña en la app FLEXARIUM. Si la app no se abre, toca el botón de abajo.',
+          pTitle: 'Ábrelo en tu teléfono', pBody: 'Puedes cambiar tu contraseña en la app FLEXARIUM. En el teléfono donde la solicitaste, abre el mismo correo y toca el enlace.',
+          err: 'No se puede usar este enlace', errBody: 'El enlace ha caducado o ya se usó. Toca «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión de la app.',
+          open: 'Continuar en la app' }
+  };
+  var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  var t = T[lang] || T.en;
+  document.documentElement.lang = T[lang] ? lang : 'en';
+
+  var q = location.search.slice(1), h = location.hash.slice(1);
+  var all = new URLSearchParams(q + (q && h ? '&' : '') + h);
+  var failed = all.has('error') || all.has('error_code');
+  var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  var $ = function (id) { return document.getElementById(id); };
+  if (failed) {
+    $('title').textContent = t.err; $('body').textContent = t.errBody;
+    $('mark').textContent = '!'; $('mark').className = 'mark err';
+    return;
+  }
+  $('title').textContent = mobile ? t.mTitle : t.pTitle;
+  $('body').textContent = mobile ? t.mBody : t.pBody;
+  if (mobile) {
+    var app = 'flexarium://auth-callback' + (q ? '?' + q : '') + (h ? '#' + h : '');
+    var btn = $('open');
+    btn.href = app; btn.textContent = t.open; btn.className = 'btn';
+    setTimeout(function () { location.href = app; }, 600);
+  }
+})();
+</script>
+</body></html>
